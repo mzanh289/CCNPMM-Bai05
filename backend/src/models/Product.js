@@ -8,6 +8,9 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     discountPrice: { type: Number, min: 0, default: null },
     sku: { type: String, default: '' },
+    externalId: { type: Number, unique: true, sparse: true, index: true },
+    thumbnail: { type: String, default: '' },
+    images: [{ type: String, trim: true }],
     imageUrls: [{ type: String, trim: true }],
     stockQuantity: { type: Number, default: 0, min: 0 },
     soldQuantity: { type: Number, default: 0, min: 0 },
@@ -31,7 +34,7 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-productSchema.pre('save', function (next) {
+productSchema.pre('save', function () {
   if (!this.slug && this.name) {
     this.slug = this.name
       .toLowerCase()
@@ -40,7 +43,6 @@ productSchema.pre('save', function (next) {
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
   }
-  next();
 });
 
 module.exports = mongoose.model('Product', productSchema);

@@ -19,6 +19,25 @@ const formatCurrency = (value) => {
   }).format(value);
 };
 
+const FALLBACK_IMAGE = 'https://placehold.co/1200x1200?text=Image+Unavailable';
+
+const buildImageUrl = (url) => {
+  if (!url) {
+    return '';
+  }
+
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+
+  const baseUrl = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/$/, '');
+  if (!baseUrl) {
+    return url;
+  }
+
+  return url.startsWith('/') ? `${baseUrl}${url}` : `${baseUrl}/${url}`;
+};
+
 const ProductDetailPage = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -81,7 +100,7 @@ const ProductDetailPage = () => {
 
   const productId = product?.id ?? product?._id ?? id;
   const images = Array.isArray(product?.imageUrls)
-    ? product.imageUrls.filter(Boolean)
+    ? product.imageUrls.map(buildImageUrl).filter(Boolean)
     : [];
   const activeThumbsSwiper = thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null;
   const hasDiscount = Boolean(product.discountPrice);
@@ -122,7 +141,7 @@ const ProductDetailPage = () => {
                           className="block h-full w-full object-cover"
                           loading="lazy"
                           onError={(event) => {
-                            event.currentTarget.src = 'https://placehold.co/1200x1200?text=Image+Unavailable';
+                            event.currentTarget.src = FALLBACK_IMAGE;
                           }}
                         />
                       </SwiperSlide>
@@ -150,7 +169,7 @@ const ProductDetailPage = () => {
                             className="block h-full w-full object-cover"
                             loading="lazy"
                             onError={(event) => {
-                              event.currentTarget.src = 'https://placehold.co/1200x1200?text=Image+Unavailable';
+                              event.currentTarget.src = FALLBACK_IMAGE;
                             }}
                           />
                         </div>

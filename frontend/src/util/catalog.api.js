@@ -38,13 +38,13 @@ export const fetchBestSellingProducts = (limit = 8) =>
   axios.get(`${API_PREFIX}/products/best-sellers`, { params: { limit } });
 
 export const fetchPromotionProducts = (limit = 8) =>
-  axios.get(`${API_PREFIX}/products/promotions`, { params: { limit } });
+  axios.get(`/api/products/promotions`, { params: { limit } });
 
 export const fetchTopSellingProducts = (limit = 10) =>
-  axios.get(`${API_PREFIX}/top-selling`, { params: { limit } });
+  axios.get(`/api/products/best-sellers`, { params: { limit } });
 
 export const fetchTopViewedProducts = (limit = 10) =>
-  axios.get(`${API_PREFIX}/top-viewed`, { params: { limit } });
+  axios.get(`/api/products/most-viewed`, { params: { limit } });
 
 export const fetchProductDetail = async (id) => {
   const response = await axios.get(`${API_PREFIX}/products/${id}`);

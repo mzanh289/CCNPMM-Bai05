@@ -22,7 +22,7 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
-categorySchema.pre('save', function (next) {
+categorySchema.pre('save', function () {
   if (!this.slug && this.name) {
     this.slug = this.name
       .toLowerCase()
@@ -31,7 +31,6 @@ categorySchema.pre('save', function (next) {
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-');
   }
-  next();
 });
 
 module.exports = mongoose.model('Category', categorySchema);

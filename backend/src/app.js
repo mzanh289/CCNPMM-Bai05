@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const path = require('path');
 const authRoutes = require('./routes/authRoutes');
 const catalogRoutes = require('./routes/catalogRoutes');
+const productRoutes = require('./routes/productRoutes');
 
 const app = express();
 
@@ -22,5 +23,6 @@ app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/catalog', catalogRoutes);
+app.use('/api/products', productRoutes);
 
 module.exports = app;

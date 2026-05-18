@@ -59,11 +59,27 @@ const HomePage = () => {
         fetchTopViewedProducts(10),
         fetchPromotionProducts(6)
       ]);
+      console.log('topSelling', topSellingRes);
+      console.log('promotions', promoRes);
       setCategories(categoryRes?.categories ?? []);
       setLatest(latestRes?.items ?? []);
-      setTopSelling(topSellingRes?.products ?? []);
-      setTopViewed(topViewedRes?.products ?? []);
-      setPromotions(promoRes?.items ?? []);
+      setTopSelling(
+        topSellingRes?.items ||
+        topSellingRes?.products ||
+        []
+      );
+
+      setTopViewed(
+        topViewedRes?.items ||
+        topViewedRes?.products ||
+        []
+      );
+
+      setPromotions(
+        promoRes?.items ||
+        promoRes?.products ||
+        []
+      );
       setError((prev) => ({ ...prev, latest: '', topSelling: '', topViewed: '', promo: '', categories: '' }));
     } catch {
       setError((prev) => ({
@@ -246,7 +262,7 @@ const HomePage = () => {
               className="flex gap-6 overflow-x-auto pb-3 scroll-smooth"
             >
               {topSelling.map((product) => (
-                <div key={product.id} className="min-w-[260px] max-w-[260px]">
+                <div key={product.id || product._id} className="min-w-[260px] max-w-[260px]">
                   <ProductCard product={product} />
                 </div>
               ))}
@@ -294,7 +310,7 @@ const HomePage = () => {
               className="flex gap-6 overflow-x-auto pb-3 scroll-smooth"
             >
               {topViewed.map((product) => (
-                <div key={product.id} className="min-w-[260px] max-w-[260px]">
+                <div key={product.id || product._id} className="min-w-[260px] max-w-[260px]">
                   <ProductCard product={product} />
                 </div>
               ))}
@@ -340,13 +356,15 @@ const HomePage = () => {
             title="Search and filter"
             description="Find the right product using multi-condition filters and sorting."
           />
-          <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
-            <FilterPanel
-              categories={categories}
-              filters={filters}
-              onChange={handleFilterChange}
-              onReset={handleReset}
-            />
+          <div className="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
+            <div className="self-start lg:sticky lg:top-24">
+              <FilterPanel
+                categories={categories}
+                filters={filters}
+                onChange={handleFilterChange}
+                onReset={handleReset}
+              />
+            </div>
             <div className="space-y-6">
               <ProductGrid
                 items={catalog.items}

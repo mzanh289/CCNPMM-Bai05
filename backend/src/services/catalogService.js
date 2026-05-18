@@ -169,6 +169,62 @@ const getPromotionProducts = async (limit = 8) => {
   return products;
 };
 
+const getBestSellerProducts = async (limit = 10) => {
+  const items = await Product.find({ isActive: true, soldQuantity: { $gt: 100 } })
+    .populate('category')
+    .sort({ soldQuantity: -1, createdAt: -1 })
+    .limit(limit);
+
+  return items.map((item) => item.toJSON());
+};
+
+const getPromotionProductsByDiscount = async (limit = 10) => {
+  const discountIds = await Product.aggregate([
+    {
+      $match: {
+        isActive: true,
+        discountPrice: { $ne: null }
+      }
+    },
+    {
+      $match: {
+        $expr: { $lt: ['$discountPrice', '$price'] }
+      }
+    },
+    {
+      $addFields: {
+        discountValue: { $subtract: ['$price', '$discountPrice'] }
+      }
+    },
+    { $sort: { discountValue: -1 } },
+    { $limit: limit },
+    { $project: { _id: 1 } }
+  ]);
+
+  const productIds = discountIds.map((entry) => entry._id).filter(Boolean);
+  if (!productIds.length) {
+    return [];
+  }
+
+  const products = await Product.find({ _id: { $in: productIds }, isActive: true })
+    .populate('category');
+  const productMap = new Map(products.map((item) => [item.id, item]));
+
+  return productIds
+    .map((id) => productMap.get(id.toString()))
+    .filter(Boolean)
+    .map((item) => item.toJSON());
+};
+
+const getMostViewedProducts = async (limit = 10) => {
+  const items = await Product.find({ isActive: true })
+    .populate('category')
+    .sort({ viewCount: -1, createdAt: -1 })
+    .limit(limit);
+
+  return items.map((item) => item.toJSON());
+};
+
 const getProductById = async (productId) => {
   const product = await Product.findByIdAndUpdate(
     productId,
@@ -243,6 +299,9 @@ module.exports = {
   getLatestProducts,
   getBestSellingProducts,
   getPromotionProducts,
+  getBestSellerProducts,
+  getPromotionProductsByDiscount,
+  getMostViewedProducts,
   getProductById,
   getRelatedProducts,
   getTopSellingProducts,
